@@ -1,0 +1,152 @@
+{
+  "project_name": "Space and Siment",
+  "domain": "Art Therapy, Handcrafted Concrete Products, E-commerce + Admin",
+  "theme": "Light",
+  "archetype": "1 (Organic & Earthy)",
+  "emotional_tone": "Calming, tactile, grounded, artisanal, premium, slow living",
+  "colors": {
+    "background": {
+      "main": "#F9F8F6",
+      "alt": "#EFEBE6",
+      "admin_bg": "#F4F3F0"
+    },
+    "surface": {
+      "card": "#FFFFFF",
+      "glass": "bg-white/70 backdrop-blur-xl",
+      "raised": "#FDFDFC"
+    },
+    "text": {
+      "primary": "#2C2C2C",
+      "secondary": "#5C5B57",
+      "muted": "#8A8984",
+      "inverse": "#F9F8F6"
+    },
+    "border": {
+      "subtle": "#E5E4E0",
+      "focus": "#A3A19A"
+    },
+    "brand": {
+      "primary": "#8C857B",
+      "primary_hover": "#70695F",
+      "accent": "#D1C8B8"
+    },
+    "status": {
+      "success": "#7A8B76",
+      "warning": "#C7A676",
+      "error": "#A87068"
+    }
+  },
+  "typography": {
+    "font_families": {
+      "heading": "Outfit, sans-serif",
+      "body": "Manrope, sans-serif",
+      "mono": "JetBrains Mono, monospace"
+    },
+    "rules": {
+      "h1": "text-4xl sm:text-5xl lg:text-6xl font-light tracking-tighter text-[#2C2C2C]",
+      "h2": "text-2xl sm:text-3xl lg:text-4xl font-normal tracking-tight text-[#2C2C2C]",
+      "h3": "text-xl sm:text-2xl font-medium tracking-tight text-[#2C2C2C]",
+      "body": "text-base leading-relaxed text-[#5C5B57]",
+      "small": "text-sm text-[#8A8984]",
+      "overline": "text-xs font-semibold uppercase tracking-[0.2em] text-[#8C857B]"
+    }
+  },
+  "spacing_and_layout": {
+    "philosophy": "Generous Spacing, Optical Alignment, Asymmetric Grids",
+    "storefront_grid": "Grid Mode A: Tetris Grid. grid-cols-1 md:grid-cols-12 gap-8 to gap-12. Large negative space, offset alignments.",
+    "admin_grid": "Grid Mode B: Control Room. grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-6. Dense but breathable, utilizing strict alignment.",
+    "padding": {
+      "section": "py-24 sm:py-32",
+      "container": "px-6 sm:px-12 lg:px-24",
+      "card": "p-8 or p-10"
+    }
+  },
+  "surfaces": {
+    "storefront": {
+      "cards": "Flat background, no heavy shadows. 1px solid border (#E5E4E0). Hover: very subtle ambient shadow shadow-[0_8px_32px_rgba(0,0,0,0.04)] and -translate-y-1.",
+      "header": "Crystal Glassmorphism. bg-white/70 backdrop-blur-xl border-b border-[#E5E4E0]/50."
+    },
+    "admin": {
+      "cards": "Soft neutrals, generous whitespace. bg-white rounded-lg border border-[#E5E4E0] shadow-sm.",
+      "sidebar": "bg-[#F9F8F6] border-r border-[#E5E4E0]."
+    }
+  },
+  "motion": {
+    "philosophy": "Soft, calming, organic transitions.",
+    "hover": "transition-all duration-500 ease-out",
+    "entrance": "Framer Motion: initial opacity-0, y-10. animate opacity-100, y-0. transition duration 0.8s, ease [0.22, 1, 0.36, 1].",
+    "images": "Slow scale on hover (scale 1.05) inside overflow-hidden container."
+  },
+  "components": {
+    "buttons": {
+      "primary": "bg-[#8C857B] text-white hover:bg-[#70695F] px-8 py-4 rounded-none transition-colors",
+      "secondary": "bg-transparent border border-[#E5E4E0] text-[#2C2C2C] hover:bg-[#F4F3F0] px-8 py-4 rounded-none transition-colors",
+      "admin": "Shadcn defaults with rounded-md, bg-[#8C857B] for primary actions."
+    },
+    "forms": {
+      "inputs": "bg-white border border-[#E5E4E0] rounded-none px-4 py-3 focus:outline-none focus:ring-1 focus:ring-[#8C857B] focus:border-[#8C857B] text-[#2C2C2C] placeholder:text-[#8A8984]",
+      "labels": "text-sm font-medium text-[#5C5B57] mb-1.5 block"
+    },
+    "ecommerce": {
+      "product_card": "No visible boundary. Image takes full width of container. Title left-aligned below image. Price left-aligned. Add to cart button appears on hover or subtle below.",
+      "checkout": "Mocked Razorpay mode. Minimal multistep form, clearly sectioned."
+    },
+    "admin_dashboard": {
+      "shadcn_overrides": "Use Shadcn, but customize CSS variables: --radius: 0.3rem. Set --primary to 36 7% 51% (#8C857B). Set --background to 40 25% 97% (#F9F8F6)."
+    }
+  },
+  "icons": {
+    "library": "lucide-react",
+    "style": "Stroke width 1.5, clean, minimalist."
+  },
+  "media": {
+    "hero": [
+      {
+        "url": "https://images.unsplash.com/photo-1780362507744-f1a414af6c36?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NDk1NzZ8MHwxfHNlYXJjaHwyfHxtaW5pbWFsaXN0JTIwY29uY3JldGUlMjBkZWNvcnxlbnwwfHx8fDE3ODE5MzgwNDh8MA&ixlib=rb-4.1.0&q=85",
+        "description": "Sunlight illuminates a green plant and textured wall indoors",
+        "category": "hero_background"
+      }
+    ],
+    "products": [
+      {
+        "url": "https://images.pexels.com/photos/8251747/pexels-photo-8251747.jpeg",
+        "description": "Close-up image of a minimalist concrete vase with a rough surface texture.",
+        "category": "product_concrete_vase"
+      },
+      {
+        "url": "https://images.pexels.com/photos/7307390/pexels-photo-7307390.jpeg",
+        "description": "Simple still life featuring plaster cylinders, wooden spheres.",
+        "category": "product_concrete_sculpture"
+      },
+      {
+        "url": "https://images.pexels.com/photos/15440777/pexels-photo-15440777.jpeg",
+        "description": "Handmade ceramic dishes arranged on a rustic wooden shelf.",
+        "category": "product_ceramics"
+      }
+    ],
+    "events_sessions": [
+      {
+        "url": "https://images.pexels.com/photos/29922793/pexels-photo-29922793.jpeg",
+        "description": "A group of people engaged in a creative painting session using mixed media.",
+        "category": "art_therapy_session"
+      },
+      {
+        "url": "https://images.unsplash.com/photo-1510832842230-87253f48d74f?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NDk1ODF8MHwxfHNlYXJjaHwzfHxhcnQlMjB0aGVyYXB5JTIwd29ya3Nob3B8ZW58MHx8fHwxNzgxOTM4MDQ4fDA&ixlib=rb-4.1.0&q=85",
+        "description": "person dipping paintbrush on paint",
+        "category": "workshop_detail"
+      }
+    ]
+  },
+  "testing": {
+    "rules": "All interactive and key informational elements MUST include a 'data-testid' attribute in kebab-case, role-based. Example: data-testid='product-card-add-button', data-testid='admin-sidebar-products-link'."
+  },
+  "instructions_to_main_agent": [
+    "Load Google Fonts: Outfit and Manrope.",
+    "Configure tailwind.config.js with the provided color palette (F9F8F6 background, 8C857B primary).",
+    "Build the Storefront (HTML/Tailwind) and Admin Dashboard (Shadcn customized) in parallel but keep styling strictly separated contextually.",
+    "Implement Framer Motion for scroll reveal effects on the storefront (slow ease-out, y-axis slight shift, opacity fade).",
+    "Ensure all components have data-testid attributes for testing.",
+    "Setup mocked Razorpay flow for checkout.",
+    "Use pure HTML + Tailwind for storefront components to allow creative overlapping layouts; use customized Shadcn exclusively for the Admin panel and complex inputs (Datepicker, Dialog)."
+  ]
+}
