@@ -35,7 +35,7 @@ function App() {
             <Route path="/admin/events" element={<AdminResourcePage type="events" />} />
             <Route path="/admin/orders" element={<AdminOrders />} />
           </Routes>
-          <Toaster richColors position="top-right" />
+          <Toaster richColors position="bottom-right" duration={1800} />
         </CartProvider>
       </BrowserRouter>
     </div>

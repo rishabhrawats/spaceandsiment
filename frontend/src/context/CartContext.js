@@ -1,10 +1,24 @@
-import React, { createContext, useContext, useMemo, useState } from "react";
+import React, { createContext, useContext, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 
 const CartContext = createContext(null);
+const CART_STORAGE_KEY = "space-siment-cart";
+
+const loadStoredCart = () => {
+  try {
+    const saved = window.localStorage.getItem(CART_STORAGE_KEY);
+    return saved ? JSON.parse(saved) : [];
+  } catch {
+    return [];
+  }
+};
 
 export function CartProvider({ children }) {
-  const [items, setItems] = useState([]);
+  const [items, setItems] = useState(loadStoredCart);
+
+  useEffect(() => {
+    window.localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(items));
+  }, [items]);
 
   const addItem = (item) => {
     setItems((current) => {
@@ -23,7 +37,10 @@ export function CartProvider({ children }) {
   };
 
   const removeItem = (id) => setItems((current) => current.filter((item) => item.id !== id));
-  const clearCart = () => setItems([]);
+  const clearCart = () => {
+    setItems([]);
+    window.localStorage.removeItem(CART_STORAGE_KEY);
+  };
 
   const totals = useMemo(() => {
     const subtotal = items.reduce((sum, item) => sum + item.price * item.quantity, 0);
