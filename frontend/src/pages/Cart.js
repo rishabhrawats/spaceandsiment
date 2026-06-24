@@ -3,6 +3,7 @@ import { Minus, Plus, Trash2 } from "lucide-react";
 import Header from "../components/store/Header";
 import { useCart } from "../context/CartContext";
 import { formatINR } from "../lib/api";
+import Footer from "../components/store/Footer";
 
 export default function Cart() {
   const { items, updateQuantity, removeItem, totals } = useCart();
@@ -48,6 +49,7 @@ export default function Cart() {
           </div>
         )}
       </main>
+      <Footer />
     </div>
   );
 }

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import Header from "../components/store/Header";
 import { api, formatINR } from "../lib/api";
+import Footer from "../components/store/Footer";
 
 export default function OrderConfirmation() {
   const { id } = useParams();
@@ -29,6 +30,7 @@ export default function OrderConfirmation() {
           </section>
         )}
       </main>
+      <Footer />
     </div>
   );
 }

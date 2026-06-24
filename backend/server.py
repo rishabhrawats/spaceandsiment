@@ -1,4 +1,5 @@
-from fastapi import FastAPI, APIRouter, HTTPException, Query
+from fastapi import FastAPI, APIRouter, HTTPException, Query, Depends
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
@@ -9,6 +10,7 @@ from pydantic import BaseModel, Field, ConfigDict, EmailStr
 from typing import List, Optional, Literal, Dict, Any
 import uuid
 from datetime import datetime, timezone
+from jose import jwt, JWTError
 
 
 ROOT_DIR = Path(__file__).parent
@@ -24,6 +26,11 @@ app = FastAPI()
 
 # Create a router with the /api prefix
 api_router = APIRouter(prefix="/api")
+security = HTTPBearer()
+ADMIN_EMAIL = os.environ["ADMIN_EMAIL"]
+ADMIN_PASSWORD = os.environ["ADMIN_PASSWORD"]
+JWT_SECRET = os.environ["JWT_SECRET"]
+JWT_ALGORITHM = "HS256"
 
 
 # Define Models
@@ -36,6 +43,29 @@ class StatusCheck(BaseModel):
 
 class StatusCheckCreate(BaseModel):
     client_name: str
+
+
+class AdminLogin(BaseModel):
+    email: EmailStr
+    password: str
+
+
+class AdminLoginResponse(BaseModel):
+    token: str
+    email: EmailStr
+
+
+class SiteContent(BaseModel):
+    model_config = ConfigDict(extra="allow")
+
+    brand_name: str = "Spaces and Siment"
+    updated_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+
+
+class SiteContentUpdate(BaseModel):
+    model_config = ConfigDict(extra="allow")
+
+    brand_name: str = "Spaces and Siment"
 
 
 class Product(BaseModel):
@@ -198,7 +228,68 @@ SESSION_IMAGE = "https://images.pexels.com/photos/29922793/pexels-photo-29922793
 EVENT_IMAGE = "https://images.unsplash.com/photo-1510832842230-87253f48d74f?crop=entropy&cs=srgb&fm=jpg&ixlib=rb-4.1.0&q=85"
 
 
+def default_site_content() -> Dict[str, Any]:
+    return {
+        "id": "main",
+        "brand_name": "Spaces and Siment",
+        "instagram_url": "https://www.instagram.com/spaceandsiment/",
+        "announcement_text": "Corporate gifts · Art therapy dates · Online & offline workshops · Handmade in small batches",
+        "hero_eyebrow": "Handcast concrete · art therapy · workshops",
+        "hero_title": "Objects and art experiences that make spaces feel alive.",
+        "hero_subtitle": "Spaces and Siment creates tactile cement pieces, corporate gifts, calming art therapy dates, and slow workshops for people who want their spaces to hold memory, texture, and presence.",
+        "hero_primary_cta": "Shop Collection",
+        "hero_secondary_cta": "Book Art Therapy",
+        "hero_main_image": "https://images.pexels.com/photos/8251747/pexels-photo-8251747.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=1400&w=1800",
+        "hero_side_image": "https://images.pexels.com/photos/6229530/pexels-photo-6229530.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=1200&w=1600",
+        "feature_1_title": "Concrete Objects",
+        "feature_1_text": "Trays, planters, coasters, candle holders and desk sets.",
+        "feature_2_title": "Therapy Sessions",
+        "feature_2_text": "Online and offline sessions for grounding through making.",
+        "feature_3_title": "Corporate Gifting",
+        "feature_3_text": "Small-batch tactile gifts for teams, events and clients.",
+        "featured_products_eyebrow": "Featured collection",
+        "featured_products_title": "Objects for everyday rituals",
+        "founder_eyebrow": "Founder’s story",
+        "founder_title": "Krishita Krishnani turned from interiors to art — so spaces could feel alive with character and realism.",
+        "founder_body": "As an interior designer, Krishita saw how rooms could look complete yet still feel silent. Spaces and Siment began as her response: handmade concrete objects and guided art experiences that bring texture, story, and human touch back into everyday spaces.",
+        "founder_body_two": "Every product and workshop is shaped around the same belief — realism is not perfection, it is the small mark of the hand that makes a space feel lived in.",
+        "founder_image_one": "https://images.unsplash.com/photo-1568106630798-9f8c340def0a?crop=entropy&cs=srgb&fm=jpg&ixlib=rb-4.1.0&q=85",
+        "founder_image_two": "https://images.pexels.com/photos/27837189/pexels-photo-27837189.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=1200&w=1600",
+        "offerings_eyebrow": "Make with presence",
+        "offerings_title": "Art therapy and workshop seats",
+        "story_eyebrow": "Space for hands, breath and texture",
+        "story_text": "Every tray, coaster, planter and workshop is shaped as a pause — a way to hold tiny things, gather people, and turn raw cement into something personal.",
+        "tiles_eyebrow": "Shop by intention",
+        "tiles_title": "Find the piece or practice your space needs.",
+        "tile_1_title": "Bestselling concrete objects",
+        "tile_1_label": "Shop objects",
+        "tile_1_image": "https://images.pexels.com/photos/6229530/pexels-photo-6229530.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=1200&w=1600",
+        "tile_2_title": "Mindful making sessions",
+        "tile_2_label": "Book therapy",
+        "tile_2_image": "https://images.pexels.com/photos/27837189/pexels-photo-27837189.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=1200&w=1600",
+        "tile_3_title": "Corporate gifts & workshops",
+        "tile_3_label": "View workshops",
+        "tile_3_image": "https://images.pexels.com/photos/8251747/pexels-photo-8251747.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=1400&w=1800",
+        "footer_description": "Handcrafted concrete objects, art therapy sessions, and mindful workshops for spaces that feel alive with character.",
+        "footer_location": "Mumbai / Offline by appointment",
+        "footer_phone": "WhatsApp on request",
+        "footer_email": "hello@spacesandsiment.com",
+        "newsletter_title": "Studio letters",
+        "newsletter_copy": "New drops, art therapy dates, and workshop seats — sent gently.",
+        "shop_title": "Concrete pieces with a quiet presence.",
+        "shop_eyebrow": "Shop",
+        "sessions_title": "Art therapy sessions",
+        "sessions_subtitle": "Online and offline sessions shaped around grounding, expression, and tactile making.",
+        "events_title": "Events and workshops",
+        "events_subtitle": "Concrete art workshops, creative circles, and team experiences.",
+        "updated_at": datetime.now(timezone.utc).isoformat(),
+    }
+
+
 async def seed_catalog() -> None:
+    if await db.site_content.count_documents({"id": "main"}) == 0:
+        await db.site_content.insert_one(default_site_content())
+
     product_count = await db.products.count_documents({})
     if product_count == 0:
         products = [
@@ -242,10 +333,24 @@ async def get_doc_or_404(collection, item_id: str, label: str) -> Dict[str, Any]
         raise HTTPException(status_code=404, detail=f"{label} not found")
     return doc
 
+
+def create_admin_token(email: str) -> str:
+    return jwt.encode({"sub": email, "role": "admin", "iat": datetime.now(timezone.utc).timestamp()}, JWT_SECRET, algorithm=JWT_ALGORITHM)
+
+
+async def require_admin(credentials: HTTPAuthorizationCredentials = Depends(security)) -> Dict[str, str]:
+    try:
+        payload = jwt.decode(credentials.credentials, JWT_SECRET, algorithms=[JWT_ALGORITHM])
+        if payload.get("sub") != ADMIN_EMAIL or payload.get("role") != "admin":
+            raise HTTPException(status_code=401, detail="Invalid admin token")
+        return {"email": payload["sub"]}
+    except JWTError as exc:
+        raise HTTPException(status_code=401, detail="Invalid admin token") from exc
+
 # Add your routes to the router instead of directly to app
 @api_router.get("/")
 async def root():
-    return {"message": "Space & Siment API is calm and ready"}
+    return {"message": "Spaces and Siment API is calm and ready"}
 
 
 @api_router.on_event("startup")
@@ -262,6 +367,36 @@ async def search_catalog(q: str = Query("", description="Search products, sessio
     sessions = await db.sessions.find(session_filter, {"_id": 0}).to_list(100)
     events = await db.events.find(event_filter, {"_id": 0}).to_list(100)
     return {"products": products, "sessions": sessions, "events": events}
+
+
+@api_router.get("/site-content")
+async def get_site_content():
+    content = await db.site_content.find_one({"id": "main"}, {"_id": 0})
+    if not content:
+        content = default_site_content()
+        await db.site_content.insert_one(content)
+        content.pop("_id", None)
+    return content
+
+
+@api_router.post("/admin/login", response_model=AdminLoginResponse)
+async def admin_login(payload: AdminLogin):
+    if payload.email != ADMIN_EMAIL or payload.password != ADMIN_PASSWORD:
+        raise HTTPException(status_code=401, detail="Invalid admin credentials")
+    return AdminLoginResponse(token=create_admin_token(payload.email), email=payload.email)
+
+
+@api_router.get("/admin/site-content")
+async def admin_get_site_content(_: Dict[str, str] = Depends(require_admin)):
+    return await get_site_content()
+
+
+@api_router.put("/admin/site-content")
+async def admin_update_site_content(payload: Dict[str, Any], _: Dict[str, str] = Depends(require_admin)):
+    updated = {**default_site_content(), **payload, "id": "main", "updated_at": datetime.now(timezone.utc).isoformat()}
+    await db.site_content.update_one({"id": "main"}, {"$set": updated}, upsert=True)
+    doc = await db.site_content.find_one({"id": "main"}, {"_id": 0})
+    return doc
 
 
 @api_router.get("/products", response_model=List[Product])
@@ -339,7 +474,7 @@ async def verify_mock_payment(payload: MockPaymentVerify):
 
 
 @api_router.get("/admin/dashboard")
-async def admin_dashboard():
+async def admin_dashboard(_: Dict[str, str] = Depends(require_admin)):
     orders = await db.orders.find({}, {"_id": 0}).to_list(1000)
     total_revenue = sum(order.get("total", 0) for order in orders if order.get("payment_status") in ["mocked_paid", "paid"])
     return {
@@ -354,7 +489,7 @@ async def admin_dashboard():
 
 
 @api_router.get("/admin/orders", response_model=List[Order])
-async def admin_orders(search: Optional[str] = None):
+async def admin_orders(search: Optional[str] = None, _: Dict[str, str] = Depends(require_admin)):
     query = {}
     if search:
         query = {"$or": [
@@ -368,7 +503,7 @@ async def admin_orders(search: Optional[str] = None):
 
 
 @api_router.put("/admin/orders/{order_id}/status", response_model=Order)
-async def update_order_status(order_id: str, payload: OrderStatusUpdate):
+async def update_order_status(order_id: str, payload: OrderStatusUpdate, _: Dict[str, str] = Depends(require_admin)):
     update = {k: v for k, v in payload.model_dump().items() if v is not None}
     if not update:
         raise HTTPException(status_code=400, detail="No status provided")
@@ -379,14 +514,14 @@ async def update_order_status(order_id: str, payload: OrderStatusUpdate):
 
 
 @api_router.post("/admin/products", response_model=Product)
-async def admin_create_product(payload: ProductCreate):
+async def admin_create_product(payload: ProductCreate, _: Dict[str, str] = Depends(require_admin)):
     product = Product(**payload.model_dump())
     await db.products.insert_one(product.model_dump())
     return product
 
 
 @api_router.put("/admin/products/{product_id}", response_model=Product)
-async def admin_update_product(product_id: str, payload: ProductCreate):
+async def admin_update_product(product_id: str, payload: ProductCreate, _: Dict[str, str] = Depends(require_admin)):
     result = await db.products.update_one({"id": product_id}, {"$set": payload.model_dump()})
     if result.matched_count == 0:
         raise HTTPException(status_code=404, detail="Product not found")
@@ -394,7 +529,7 @@ async def admin_update_product(product_id: str, payload: ProductCreate):
 
 
 @api_router.delete("/admin/products/{product_id}")
-async def admin_delete_product(product_id: str):
+async def admin_delete_product(product_id: str, _: Dict[str, str] = Depends(require_admin)):
     result = await db.products.delete_one({"id": product_id})
     if result.deleted_count == 0:
         raise HTTPException(status_code=404, detail="Product not found")
@@ -402,14 +537,14 @@ async def admin_delete_product(product_id: str):
 
 
 @api_router.post("/admin/sessions", response_model=SessionItem)
-async def admin_create_session(payload: SessionCreate):
+async def admin_create_session(payload: SessionCreate, _: Dict[str, str] = Depends(require_admin)):
     session = SessionItem(**payload.model_dump())
     await db.sessions.insert_one(session.model_dump())
     return session
 
 
 @api_router.put("/admin/sessions/{session_id}", response_model=SessionItem)
-async def admin_update_session(session_id: str, payload: SessionCreate):
+async def admin_update_session(session_id: str, payload: SessionCreate, _: Dict[str, str] = Depends(require_admin)):
     result = await db.sessions.update_one({"id": session_id}, {"$set": payload.model_dump()})
     if result.matched_count == 0:
         raise HTTPException(status_code=404, detail="Session not found")
@@ -417,7 +552,7 @@ async def admin_update_session(session_id: str, payload: SessionCreate):
 
 
 @api_router.delete("/admin/sessions/{session_id}")
-async def admin_delete_session(session_id: str):
+async def admin_delete_session(session_id: str, _: Dict[str, str] = Depends(require_admin)):
     result = await db.sessions.delete_one({"id": session_id})
     if result.deleted_count == 0:
         raise HTTPException(status_code=404, detail="Session not found")
@@ -425,14 +560,14 @@ async def admin_delete_session(session_id: str):
 
 
 @api_router.post("/admin/events", response_model=EventItem)
-async def admin_create_event(payload: EventCreate):
+async def admin_create_event(payload: EventCreate, _: Dict[str, str] = Depends(require_admin)):
     event = EventItem(**payload.model_dump())
     await db.events.insert_one(event.model_dump())
     return event
 
 
 @api_router.put("/admin/events/{event_id}", response_model=EventItem)
-async def admin_update_event(event_id: str, payload: EventCreate):
+async def admin_update_event(event_id: str, payload: EventCreate, _: Dict[str, str] = Depends(require_admin)):
     result = await db.events.update_one({"id": event_id}, {"$set": payload.model_dump()})
     if result.matched_count == 0:
         raise HTTPException(status_code=404, detail="Event not found")
@@ -440,7 +575,7 @@ async def admin_update_event(event_id: str, payload: EventCreate):
 
 
 @api_router.delete("/admin/events/{event_id}")
-async def admin_delete_event(event_id: str):
+async def admin_delete_event(event_id: str, _: Dict[str, str] = Depends(require_admin)):
     result = await db.events.delete_one({"id": event_id})
     if result.deleted_count == 0:
         raise HTTPException(status_code=404, detail="Event not found")

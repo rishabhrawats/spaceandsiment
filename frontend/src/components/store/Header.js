@@ -2,18 +2,19 @@ import { Link, NavLink, useNavigate } from "react-router-dom";
 import { Search, ShoppingBag, Menu, X } from "lucide-react";
 import { useState } from "react";
 import { useCart } from "../../context/CartContext";
+import { useSiteContent } from "../../context/SiteContentContext";
 
 const navItems = [
   ["/shop", "Shop"],
   ["/sessions", "Art Therapy"],
   ["/events", "Workshops"],
-  ["/admin", "Admin"],
 ];
 
 export default function Header() {
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
   const { totals } = useCart();
+  const { content } = useSiteContent();
   const navigate = useNavigate();
 
   const submitSearch = (event) => {
@@ -26,7 +27,7 @@ export default function Header() {
     <header className="sticky top-0 z-40 border-b border-[#E5E4E0]/70 bg-white/75 backdrop-blur-xl" data-testid="site-header">
       <div className="mx-auto flex max-w-7xl items-center gap-4 px-5 py-4 sm:px-8 lg:px-10">
         <Link to="/" className="mr-auto font-heading text-xl font-light tracking-[0.08em] text-[#2C2C2C]" data-testid="header-brand-link">
-          SPACE & SIMENT
+          {(content?.brand_name || "Spaces and Siment").toUpperCase()}
         </Link>
         <nav className="hidden items-center gap-7 md:flex" data-testid="desktop-navigation">
           {navItems.map(([href, label]) => (

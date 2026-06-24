@@ -4,6 +4,7 @@ import Header from "../components/store/Header";
 import { useCart } from "../context/CartContext";
 import { api, formatINR } from "../lib/api";
 import { toast } from "sonner";
+import Footer from "../components/store/Footer";
 
 export default function Checkout() {
   const { items, totals, clearCart } = useCart();
@@ -59,6 +60,7 @@ export default function Checkout() {
           <div className="mt-5 flex justify-between border-t border-[#E5E4E0] pt-4" data-testid="checkout-summary-total"><span>Total</span><span>{formatINR(totals.total)}</span></div>
         </aside>
       </main>
+      <Footer />
     </div>
   );
 }

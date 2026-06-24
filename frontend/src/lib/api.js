@@ -8,6 +8,14 @@ export const api = axios.create({
   headers: { "Content-Type": "application/json" },
 });
 
+api.interceptors.request.use((config) => {
+  const token = window.localStorage.getItem("space-siment-admin-token");
+  if (token && config.url?.includes("/admin") && !config.url?.includes("/admin/login")) {
+    config.headers.Authorization = `Bearer ${token}`;
+  }
+  return config;
+});
+
 export const formatINR = (value) =>
   new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(value || 0);
 

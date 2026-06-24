@@ -4,6 +4,7 @@ import { ArrowLeft, ShoppingBag } from "lucide-react";
 import Header from "../components/store/Header";
 import { api, formatINR, getPrimaryImage } from "../lib/api";
 import { useCart } from "../context/CartContext";
+import Footer from "../components/store/Footer";
 
 export default function ProductDetail() {
   const { id } = useParams();
@@ -42,6 +43,7 @@ export default function ProductDetail() {
           </div>
         </section>
       </main>
+      <Footer />
     </div>
   );
 }

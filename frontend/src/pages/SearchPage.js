@@ -4,6 +4,7 @@ import Header from "../components/store/Header";
 import ProductCard from "../components/store/ProductCard";
 import OfferingCard from "../components/store/OfferingCard";
 import { api } from "../lib/api";
+import Footer from "../components/store/Footer";
 
 export default function SearchPage() {
   const [params] = useSearchParams();
@@ -25,6 +26,7 @@ export default function SearchPage() {
         {results.sessions.length > 0 && <section className="mt-12" data-testid="search-sessions-section"><h2 className="mb-6 font-heading text-3xl" data-testid="search-sessions-title">Sessions</h2><div className="grid gap-5">{results.sessions.map((session) => <OfferingCard key={session.id} item={session} type="session" />)}</div></section>}
         {results.events.length > 0 && <section className="mt-12" data-testid="search-events-section"><h2 className="mb-6 font-heading text-3xl" data-testid="search-events-title">Workshops</h2><div className="grid gap-5">{results.events.map((event) => <OfferingCard key={event.id} item={event} type="event" />)}</div></section>}
       </main>
+      <Footer />
     </div>
   );
 }

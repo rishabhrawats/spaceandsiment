@@ -2,13 +2,16 @@ import { useEffect, useState } from "react";
 import Header from "../components/store/Header";
 import OfferingCard from "../components/store/OfferingCard";
 import { api } from "../lib/api";
+import Footer from "../components/store/Footer";
+import { useSiteContent } from "../context/SiteContentContext";
 
 export default function OfferingsPage({ type }) {
   const [items, setItems] = useState([]);
   const [search, setSearch] = useState("");
+  const { content } = useSiteContent();
   const endpoint = type === "session" ? "sessions" : "events";
-  const title = type === "session" ? "Art therapy sessions" : "Events and workshops";
-  const subtitle = type === "session" ? "Online and offline sessions shaped around grounding, expression, and tactile making." : "Concrete art workshops, creative circles, and team experiences.";
+  const title = type === "session" ? (content?.sessions_title || "Art therapy sessions") : (content?.events_title || "Events and workshops");
+  const subtitle = type === "session" ? (content?.sessions_subtitle || "Online and offline sessions shaped around grounding, expression, and tactile making.") : (content?.events_subtitle || "Concrete art workshops, creative circles, and team experiences.");
 
   useEffect(() => { api.get(`/${endpoint}?active=true`).then((response) => setItems(response.data)); }, [endpoint]);
   const filtered = items.filter((item) => JSON.stringify(item).toLowerCase().includes(search.toLowerCase()));
@@ -29,6 +32,7 @@ export default function OfferingsPage({ type }) {
           {filtered.map((item) => <OfferingCard key={item.id} item={item} type={type} />)}
         </div>
       </main>
+      <Footer />
     </div>
   );
 }

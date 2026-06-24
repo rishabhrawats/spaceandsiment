@@ -62,3 +62,32 @@ Build an ecommerce website for Space & Siment handcrafted concrete/cement produc
 2. Add admin login protection.
 3. Connect real Razorpay keys when payment activation is required.
 4. Add upload-based media management for admin.
+
+
+## Update — 2026-06-21 Admin Separation + Homepage Upgrade
+- Added separate protected admin login at `/admin/login` with default credentials: admin@spaceandsiment.com / SpaceSiment@123.
+- Protected admin dashboard, orders, and all admin CRUD endpoints with JWT bearer authentication.
+- Added admin logout and persisted admin session token in localStorage.
+- Upgraded homepage toward a Ripples Home-inspired editorial ecommerce style: large image-led hero, announcement bar, collection tiles, stronger product/storytelling sections.
+- Added founder story for Krishita Krishnani: interior designer turned to art to make spaces feel alive with character and realism.
+- Added full footer with explore links, studio contact block, Instagram link, and newsletter form.
+- Added premium curated placeholder imagery for concrete objects, calm studio visuals, and hands-on art therapy/workshop making.
+
+## Additional Backlog
+### P0
+- Replace curated placeholder imagery with original Space & Siment/Pinterest-approved brand photos if provided.
+- Change JWT secret and admin password before public launch.
+
+### P1
+- Add founder portrait or studio shoot image once available.
+- Add dedicated About/Founder page for deeper storytelling.
+
+
+## Update — 2026-06-24 Full Website Editing Admin
+- Renamed public brand from Space & Siment to Spaces and Siment across header, footer, admin, and default site content.
+- Removed Admin link from public website header/mobile navigation; admin remains accessible directly at `/admin/login`.
+- Added editable site content collection and public `/api/site-content` endpoint.
+- Added protected admin Website Editor at `/admin/site-editor`.
+- Admin can now edit: website name, announcement bar, homepage hero copy, banner image URLs, CTA labels, feature cards, product section heading, founder story, founder/studio images, offering/story sections, collection tiles, footer text/contact/newsletter, shop page heading, sessions page heading, and events page heading.
+- Website reads content dynamically from MongoDB, so saved admin edits update the public site without code changes.
+- Verified: public admin nav removed, brand shows Spaces and Siment, website editor loads with image previews and editable fields.
