@@ -91,3 +91,11 @@ Build an ecommerce website for Space & Siment handcrafted concrete/cement produc
 - Admin can now edit: website name, announcement bar, homepage hero copy, banner image URLs, CTA labels, feature cards, product section heading, founder story, founder/studio images, offering/story sections, collection tiles, footer text/contact/newsletter, shop page heading, sessions page heading, and events page heading.
 - Website reads content dynamically from MongoDB, so saved admin edits update the public site without code changes.
 - Verified: public admin nav removed, brand shows Spaces and Siment, website editor loads with image previews and editable fields.
+
+
+## Update — 2026-06-24 Visual Website Editor
+- Replaced the manual Website Editor with a visual preview-based editor.
+- Admin can click preview sections such as Brand, Hero, Feature Cards, Products, Founder Story, Offerings, Tiles, Footer, and Page Headings.
+- The selected section opens editable controls on the right with contextual labels and image previews.
+- Added Open Site shortcut and maintained Save Website action.
+- Verified visual editor loads, clickable preview section selection works, editing fields works, and public website still shows Spaces and Siment with admin removed from public nav.
